@@ -1,0 +1,40 @@
+#!/bin/sh
+# lim-memory-review -- the review gate for edits of the memory core: begin -> diff -> done --expect.
+#   begin                                  take the baseline (copies and hashes) before an edit
+#   diff [--out FILE]                      for the reviewer: only the changed files, diff and sha256 of each;
+#                                          configs, keys and other non-text files are shown by hash only
+#   done --expect <sha256>[,...] --reviewer <id>
+#                                          accept the edit: the hashes are compared with the disk now; a mismatch refuses
+#   adopt --expect <sha256>[,...] --reviewer <id>
+#                                          load a state into the registry: only the files whose claimed hash is on disk
+#   adopt --note TEXT                      the same without a review (bootstrap) -- only while the registry is empty
+#   status [--json]                        edits not reviewed by hash; a changed measurement baseline is a warning apart
+#   --home DIR                             another home instead of ~/.hermes (tests on a temporary home)
+# The memory core -- the plugin directories and maintenance files the gate covers -- is listed in review.py itself.
+# Registry: ~/.hermes/lim-graph/reviewed.json (append-only); baselines: ~/.hermes/lim-graph/baseline/<time>/.
+# Exit codes: 0 -- done; 1 -- refused (the edit is not accepted) or, for status, there are unreviewed edits;
+# 2 -- the tool itself cannot work.
+#
+# Environment:
+#   LIM_PY          interpreter to run the gate with (default: python3 on PATH)
+#   LIM_GRAPH_HOME  home of the lim-graph plugin (default: ../plugins/lim-graph next to this script,
+#                   then ~/.hermes/plugins/lim-graph)
+# This file is a wrapper: the gate itself is limgraph/review.py inside the lim-graph plugin.
+
+PY="${LIM_PY:-python3}"
+if ! command -v "$PY" >/dev/null 2>&1; then
+  echo "lim-memory-review: no interpreter: $PY (set LIM_PY to another one)" >&2
+  exit 2
+fi
+DIR="${LIM_GRAPH_HOME:-}"
+if [ -z "$DIR" ]; then
+  DIR=$(cd "$(dirname "$0")/../plugins/lim-graph" 2>/dev/null && pwd)
+  if [ -z "$DIR" ] || [ ! -f "$DIR/limgraph/review.py" ]; then
+    DIR="$HOME/.hermes/plugins/lim-graph"
+  fi
+fi
+if [ ! -f "$DIR/limgraph/review.py" ]; then
+  echo "lim-memory-review: lim-graph plugin not found at $DIR (set LIM_GRAPH_HOME)" >&2
+  exit 2
+fi
+exec "$PY" "$DIR/limgraph/review.py" "$@"

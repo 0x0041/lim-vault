@@ -1,0 +1,12 @@
+# Example input for lim-kanban-fill.py: conditional cards, nothing real.
+# One line is one card. Columns: key, title, placement, priority, parent, body, comment.
+# Placements: task (todo, under its parent), epic (blocked container), blocked (waits for the owner), deferred (parked backlog).
+# Inside a cell: \n is a newline, \t a tab, \\ a backslash. A parent is named by its key and must come on an earlier line.
+# Try first:  lim-kanban-fill.py --dry-run examples/kanban-fill.example.tsv
+key	title	placement	priority	parent	body	comment
+docs-epic	Epic: Documentation refresh	epic	1		**Goal.** Rewrite the onboarding guide so that a new contributor can install and run the project in under an hour.\n\n**Done when.** Every child card is done and the guide passes the link check.\n\n**Out of scope.** The API reference: a separate effort.
+docs-install	Task: Installation page	task	1	docs-epic	**Goal.** Cover a clean install from a fresh clone to the first run.\n\n**Done when.** The steps were followed on a clean machine and the first run succeeded.\n\n**Materials.** The existing README; the release workflow description.
+docs-troubleshoot	Task: Troubleshooting page	task	2	docs-epic	**Goal.** Collect the failures a newcomer meets most often and the way out of each.\n\n**Done when.** At least five entries, each reproduced once and then resolved by the written steps.
+docs-runner-question	Question: Which runner builds the docs?	blocked	3		**Status.** Waiting for the owner's answer; nothing is done until then.\n\n**Question.** The docs build needs a runner with a browser. Use the shared one, or a separate one for this project?	The decision is the owner's; the card stays blocked until it is given.
+docs-i18n	Backlog: Translations of the guide	deferred	0		**Status.** Deferred: parked until the owner lifts the hold, do not touch.\n\n**Summary.** Translate the onboarding guide; the language list is decided when the card is un-parked.\n\n**When.** After the English guide is stable.
+docs-video	Backlog: Short video walkthrough	deferred	0		**Status.** Deferred: parked until the owner lifts the hold, do not touch.\n\n**Summary.** A five-minute walkthrough of the installation page.\n\n**When.** After the installation page is rewritten.

@@ -1,0 +1,35 @@
+#!/bin/sh
+# lim-memory-doctor -- the memory "doctor" in one run: layers -> report -> exit code -> journal line.
+#   lim-memory-doctor [--quick] [--layers db,vectors,...] [--home DIR] [--json]
+# Layers: db, vectors, services, search, graph, recall, provenance, review, integrity, backup, negatives, board.
+# Report: ~/.hermes/logs/doctor/<time>.md (mode 0600, the last 30 are kept); journal: ~/.hermes/logs/doctor.log,
+# one line per run: <time> code=<N> fail=<layer:check;...> warn=<...>.
+# Exit codes: 0 -- green (warnings allowed); 1 -- there is a FAIL; 2 -- the doctor itself could not run (no environment).
+# Notification on failure only: the scheduler delivers it from the exit code (the schedule is the owner's to set).
+# Databases are opened read-only; the provider is raised in its own process; the association graph is rebuilt in
+# full mode only; the backup script is never run. Whatever cannot be checked is reported as "not checked", never "ok".
+#
+# Environment:
+#   LIM_PY          interpreter to run the doctor with (default: python3 on PATH)
+#   LIM_GRAPH_HOME  home of the lim-graph plugin (default: ../plugins/lim-graph next to this script,
+#                   then ~/.hermes/plugins/lim-graph)
+# This file is a wrapper: the doctor itself is limgraph/doctor.py inside the lim-graph plugin; its own
+# dependencies (the search CLI, the integrity verifier, the eval, the provider) are the plugin's.
+
+PY="${LIM_PY:-python3}"
+if ! command -v "$PY" >/dev/null 2>&1; then
+  echo "lim-memory-doctor: no interpreter: $PY (set LIM_PY to another one)" >&2
+  exit 2
+fi
+DIR="${LIM_GRAPH_HOME:-}"
+if [ -z "$DIR" ]; then
+  DIR=$(cd "$(dirname "$0")/../plugins/lim-graph" 2>/dev/null && pwd)
+  if [ -z "$DIR" ] || [ ! -f "$DIR/limgraph/doctor.py" ]; then
+    DIR="$HOME/.hermes/plugins/lim-graph"
+  fi
+fi
+if [ ! -f "$DIR/limgraph/doctor.py" ]; then
+  echo "lim-memory-doctor: lim-graph plugin not found at $DIR (set LIM_GRAPH_HOME)" >&2
+  exit 2
+fi
+exec "$PY" "$DIR/limgraph/doctor.py" "$@"
