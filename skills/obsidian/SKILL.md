@@ -48,7 +48,7 @@ Use `search_files` with `target: "files"` and the resolved vault path. Prefer th
 
 ## Search
 
-Use `search_files` for both filename and content searches. Prefer this over `grep`, `find` or `ls`.
+Use `search_files` for both filename and content searches. Prefer this over `grep`, `find`, or `ls`.
 
 - For filenames, use `search_files` with `target: "files"` and a filename `pattern`.
 - For note contents, use `search_files` with `target: "content"`, the content regex as `pattern`, and `file_glob: "*.md"` when you want to restrict matches to markdown notes.
