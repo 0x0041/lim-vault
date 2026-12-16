@@ -15,7 +15,7 @@ metadata:
 
 Throughout this skill **the owner** is the person the assistant works for and **the assistant** is the agent maintaining the memory. `<workspace>` is the assistant's working folder inside the Obsidian vault (for example `<vault>/assistant/`).
 
-Local helper scripts under `~/.hermes/scripts/` are not part of Hermes Agent; below they are named by the role they play in this setup: `jobs` (`status` / `pause` / `resume`) — control of background jobs; `memory-doctor` — a one-pass check of the stack; `memory-review` (`begin` / `diff` / `done` / `status` / `adopt`) — the review gate for core edits; `doc-search` — reranked document search over `qmd` with the document relevance floor. Plugins are named the same way: the association graph (the `assoc_*` tools), the journal plugin, the guard plugin, the conveyor plugin.
+Local helper scripts under `~/.hermes/scripts/` are not part of Hermes Agent; below they are named by the role they play in this setup: `jobs` (`status` / `pause` / `resume`) — control of background jobs; `memory-doctor` — a one-pass check of the stack; `memory-review` (`begin` / `diff` / `done` / `status` / `adopt`) — the review gate for core edits; `doc-search` — reranked document search over `qmd` with the document relevance floor. The published editions of these helpers: `scripts/lim-memory-doctor` and `scripts/lim-memory-review` in this repository, `scripts/lim-docs` in `lim-graph`; `jobs` is a local helper of the owner's system and is not published. Plugins are named the same way: the association graph (the `assoc_*` tools), the journal plugin, the guard plugin, the conveyor plugin.
 
 ## When to Use
 
