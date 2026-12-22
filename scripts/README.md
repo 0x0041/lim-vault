@@ -6,6 +6,9 @@ board from a file and re-park the backlog, and two wrappers that run the memory 
 of the memory core. Python 3.9+, standard library only; the external program is the `hermes` CLI. The two wrappers
 need the lim-graph plugin (see «Dependencies»).
 
+The helpers of the memory skill (facts import, question sets, floors, chunking, load) are not here: they live with the
+skill in `../skills/personal-memory/scripts/`, and its `SKILL.md` says when to run each.
+
 The scripts do not import one another: each carries its own board helper, so any of them can be taken alone.
 
 ```
@@ -106,9 +109,8 @@ in `review.py`.
   hand: `promote` (un-park), `show`. Needed by the three Python scripts.
 - **The lim-graph plugin** (`limgraph/doctor.py`, `limgraph/review.py`) — needed by the two wrappers; without it
   they exit with code 2. Where they look: `LIM_GRAPH_HOME`, then `../plugins/lim-graph` next to the script (the
-  layout of the installation these scripts come from: `scripts/` beside `plugins/`), then `~/.hermes/plugins/lim-graph`.
-- **Python**: the wrappers run the plugin with `LIM_PY`, else `python3` on `PATH`. In the installation these scripts
-  come from the interpreter was pinned to the Hermes environment by a hashed path; here it is a variable.
+  usual layout: `scripts/` beside `plugins/`), then `~/.hermes/plugins/lim-graph`.
+- **Python**: the wrappers run the plugin with `LIM_PY`, else `python3` on `PATH`.
 - The doctor's and the gate's own dependencies (the search CLI, the integrity verifier, the eval, the provider,
   the backup log) are the plugin's; a layer that cannot be checked is reported as «not checked», never as «ok».
 

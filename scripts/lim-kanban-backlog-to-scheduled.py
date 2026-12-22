@@ -8,8 +8,8 @@ cards, then epics (recognised by a title prefix, ``--epic-prefix``). A re-run is
 safe: only cards still in ``triage`` are taken.
 
 This is the light variant of ``lim-kanban-triage-to-scheduled.py``, which
-recreates the cards because on the board it was written for a card in ``triage``
-did not accept a plain ``schedule``. Try this one first on a test board; if the
+recreates the cards for a board where a card in ``triage`` does not accept a
+plain ``schedule``. Try this one first on a test board; if the
 cards stay in ``triage``, use the recreating one.
 
 Usage::
