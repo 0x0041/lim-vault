@@ -1,6 +1,6 @@
 # library
 
-Documents and materials the owner hands over explicitly: files, exported documents, reference material that the vault keeps because the owner said so. The assistant writes here only on request.
+Documents and materials the owner hands over explicitly: files, exported documents, reference material that the owner asks to keep. The assistant writes here only on request.
 
 ## Note types in this folder
 

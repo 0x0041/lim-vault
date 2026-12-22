@@ -11,7 +11,7 @@ One folder per research: `research/YYYY-MM-DD-<topic>/`. The folder is the resul
 | `01-...`, `02-...` | digests: one per subagent report or design, claims with their marks and references | `digest-NN.md` |
 | `90-sources.md` | the sources ledger, built from every `sources.json` in the folder | `sources.md` |
 | `99-verification.md` | what was verified by whom and how: against the primary source, by script, by the researchers themselves, by nobody; the independent cross-check | `verification.md` |
-| `checklist-<topic>.md` | optional: the decision checklist for the owner to tick himself; the name is unique in the whole vault. Format — skill `decision-checklist` |
+| `checklist-<topic>.md` | optional: the decision checklist for the owner to tick personally; the name is unique in the whole vault. Format — skill `decision-checklist` |
 | `sources/<direction>/` | full materials: `findings.md` and `sources.json` per direction, `raw/` with verbatim copies, calculations and their listings next to the scripts | — |
 | `sources/00-check/` | the assistant's own check: `findings.md` (table "what · address · confirmed by") and `sources.json` with the verbatim quotes used in the report | — |
 

@@ -61,7 +61,7 @@ The day file, this overview and the stack description are shared between session
 - Day file: `journal/YYYY-MM-DD.md`, one per day, frontmatter `date: YYYY-MM-DD`.
 - Task file: `tasks/YYYY-MM-DD-<topic>.md` — the date the task was opened, then the topic in lowercase with hyphens.
 - Research folder: `research/YYYY-MM-DD-<topic>/`. Files inside are numbered so that the sort order is the reading order: `00-overview-<topic>.md`, `plan-<topic>.md`, `01-...`, `02-...` (digests), `90-sources.md`, `99-verification.md`. Full materials — `sources/<direction>/`, one folder per direction, the same file names inside each (`findings.md`, `sources.json`); the assistant's own check — `sources/00-check/`.
-- A checklist the owner marks himself: `checklist-<topic>.md`, a name unique in the whole vault.
+- A checklist the owner marks personally: `checklist-<topic>.md`, a name unique in the whole vault.
 - Links between notes — wiki links; after a rename, check names, links and words in the text with a script, not by eye.
 
 ## What is not stored in the vault
