@@ -1,29 +1,38 @@
-# Memory snapshot for the outside
+# A memory snapshot for the outside
 
-When: the assistant's memory is needed outside the home — a stand with a foreign stack, an external executor, another system that is given real data for checks. The rule: what leaves is an agreed snapshot, not access. Isolation, read-only mounting and a secret check before the export — the skill `untrusted-code`, `references/container-stand.md`.
+Use it when memory is needed outside its home: a test stand with another memory system, an outside executor, another system that needs real data for a check. The rule: an agreed snapshot leaves, never access to the live stores. This is personal data, so agree with the owner on what goes and to whom. How to isolate the receiving side: skill `untrusted-code` in `lim-guard`.
 
-## What goes into the snapshot
+## What goes in
 
-| Layer | Form | Why exactly so |
+| Layer | Form | Why |
 |---|---|---|
-| Active facts | one file per fact + `facts.jsonl` | what the memory answers now |
-| Withdrawn facts | a separate directory, "Status: no longer valid" in the header of the record | the check "a withdrawn record came back" — not a hit, a precision defect |
-| Documents | exactly the files that are active in the qmd index, laid out by collections | otherwise the measurement runs on data the search does not see |
-| Evaluation set | questions, negatives, the baseline, the "expectation → source" map | outside it cannot be reconstructed what counted as a hit |
-| Manifest | files, bytes, sha256, counters per collection, the list of excluded ones | acceptance of the snapshot and reproducibility |
+| Facts in force | one file per fact and `facts.jsonl` | what the memory answers now |
+| Withdrawn facts | a separate folder, "Status: no longer valid" in the header | returning one is a precision defect, not a hit |
+| Documents | exactly the active files of the qmd index, by collection | otherwise the stand is measured on data the search never sees |
+| Question set | questions, negatives, baseline, the map from expectation to source | outside, nobody can reconstruct what counted as a hit |
+| Manifest | files, bytes, sha256, counts per collection, the list of exclusions | acceptance and repeatability |
 
 ## Procedure
 
-1. Open the sources read-only: the database — `file:…?mode=ro`, the index and the vault — by reading files. The snapshot does not change the live memory.
-2. Take the list of documents from the index (active rows), not by walking directories: a walk pulls deleted, unindexed and search-invisible things.
-3. A copy of the database — with the means of the DBMS itself, then the single-journal mode: a copy without `-wal` / `-shm` otherwise does not open read-only.
-4. Check the map of expectations before handing over: every expectation must resolve to an existing path of the snapshot. Unresolved ones — into the manifest and the report; a snapshot with unresolved expectations is not considered ready.
-5. Secrets — a scan and a repeat run after the exclusions (the skill `untrusted-code`); check that the excluded files contain none of the expected sources of questions, otherwise the set and the snapshot diverge.
-6. An old snapshot is moved aside before a rebuild; the time suffix — to seconds, otherwise two builds of one minute fold into one another.
-7. Confirm readiness with your own control search over the snapshot (open the copy of the database and find a known record), not by the report of the executor; to the owner — "the snapshot is assembled and checked", without a promise about the results of someone else's run.
+1. Open the sources read-only: `file:<path>?mode=ro` for databases.
+2. Take the list of documents from the index, not from the folders. A walk brings in deleted and unindexed files.
+3. Copy a database with its own backup command, then switch the copy to a single-file journal mode. Without its `-wal` and `-shm` files a copy may not open read-only.
+4. Every expectation must resolve to a path in the snapshot. Otherwise the snapshot is not ready.
+5. Scan for secrets, exclude, scan again. Check that no excluded file is an expected source of a question.
+6. Move an older snapshot aside before rebuilding. Put seconds into the name, or two builds of one minute fold into each other.
+7. Confirm readiness by your own search in the copy. Say "the snapshot is built and checked"; do not promise results of somebody else's run.
+
+## Another memory system on the stand
+
+- The stand imports the snapshot itself; the live memory stays read-only. The owner puts the model key into the stand's configuration; the agent neither reads nor prints it.
+- If a provider seems to accept only cloud embeddings, look for an OpenAI-compatible base URL setting; it may be an environment variable and not a configuration field. "Connection refused" on the local port often means the variable has another name than you assumed.
+- Another embedding model has another vector size. Create the store anew, move the old one aside, import again and fill in the vectors. Confirm with "N of N, 0 errors".
+- Record files that failed to import. "All but one" must not be rounded to "all".
+- Compare with a measurement of the live system made on the same day and the same set. Memory changes within days, and an old baseline measures that change, not the difference between systems.
+- Say which side had tuned settings. A tuned system against another one with defaults is not a comparison of designs.
 
 ## What not to do
 
-- Do not hand out live databases "read-only" instead of a snapshot: read-only mounting protects from writing, not from reading everything that lies in the same directory.
-- Do not assemble the snapshot in the Obsidian vault: it is one-off material, its place is the directory of the stand.
-- Do not retell the numbers of the snapshot from memory: the counters are taken from the manifest that lies next to it.
+- Do not hand out live databases "read-only". That protects from writing, not from reading everything else in the folder.
+- Do not build the snapshot inside the vault: it would be indexed and mirrored to the backups.
+- Do not quote its counts from memory. Take them from the manifest.

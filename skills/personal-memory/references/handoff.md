@@ -1,66 +1,65 @@
-# Handoff between sessions: the task file and the snapshot template
+# Handoff between sessions: the task file and its template
 
-Accepted by the owner after a review of handoff practices. The rationale and the sources are in the research report on handoffs inside the vault.
+## Three streams stay apart
 
-## Three streams are not to be mixed
-
-- knowledge (preferences, corrections, facts, procedures) — into memory;
-- work state (goal, decisions, what is done, what is open, exact identifiers) — into the task file, not into memory;
-- transfer of ownership ("another session is responsible for this now") — by an explicit line in the snapshot.
+- knowledge (preferences, corrections, facts, procedures) goes into memory;
+- the state of work (goal, decisions, what is done and open, exact identifiers) goes into the task file;
+- a change of owner is an explicit line in the snapshot.
 
 ## The task file
 
-Path: `<workspace>/tasks/YYYY-MM-DD-<topic>.md` (the Obsidian vault). It is created when a task runs longer than one session.
+`<workspace>/tasks/YYYY-MM-DD-<topic>.md`, opened when a task outlives one session. Three kinds of notes share the folder:
 
-Two kinds of notes live under `tasks/`:
+- **parked task:** the owner's wording and the context; no design and no work before the owner's word;
+- **work journal:** a state snapshot and a history, described below;
+- **epic on the board:** statement, materials and history only. The state lives on the kanban card, because a database survives compaction and restarts. Rules: skill `task-conveyor` in `lim-conveyor`.
 
-- **a parked task** — "put it in a separate task": the question and the context, the status "until the owner's word", do not design or implement;
-- **a journal of ongoing work** — a state snapshot and a move history; about it below;
-- **a conveyor epic** — the file holds the statement, the materials and the move history; no state snapshot is kept, the state lives on the card of the built-in Hermes kanban (the rules are in the conveyor workflow; delegation without a card is rejected by the conveyor plugin once it is enabled).
-
-## Two parts of the journal
-
-**The state snapshot** is rewritten whole to the current state and does not grow; the budget is about forty lines. The fields — from the important to the reference:
+The snapshot is rewritten in full to the current state and does not grow; about forty lines. The important fields come first:
 
 ```
 ---
 tags: [task]
 date: YYYY-MM-DD
-status: in progress | waiting for the owner | deferred | done
+status: in progress | waiting for the owner | parked | done
 ---
 # <Title>
 
 ## State snapshot
-- **Goal:**
+- **Goal:** what "done" means
 - **Status:** where it stands; what and whom it waits for
-- **Owner:** session <tag>, taken <time>
-- **Check:** the command confirming the current state
+- **Owner:** session <tag>, taken <time>; write zone; what the former owner must not touch
+- **Check:** the command that confirms the current state, and its expected output
 - **Done:** milestones with time
 - **Decisions and why:** including the rejected ones
 - **Next:** one or two steps
 - **If:** what to do on expected complications
-- **Exact identifiers:** paths, commands, numbers, hashes — verbatim
+- **Exact identifiers:** paths, commands, numbers, hashes, subagent ids, verbatim
 - **Unverified and risks:**
 
-## Move history
+## History of moves
 - YYYY-MM-DD HH:MM · <session tag> · <what was done or decided>
 ```
 
-**The move history** — below the snapshot, append-only: a line = date and time · session tag · what was done or decided. The session tag — the first eight characters of `HERMES_SESSION_ID` without the prefix: `printenv HERMES_SESSION_ID | sed 's/^[^-]*-//' | cut -c1-8` (in the app the identifier starts with `local-` — `cut` over the whole string gives "local-1f" instead of the tag). Do not rewrite someone else's line; a correction — by a new line. Add a new line with an anchor on the end of the last line as a whole: an anchor on the middle of a long line glues two entries together and swallows the text to its end — after the edit look at the tail of the file (`tail`).
+The history is append-only: another session's line is never rewritten, a correction is a new line. Append with an anchor on the whole last line; an anchor in the middle of a long line glues two entries together. Look at the end of the file afterwards.
 
-A snapshot without history is blind to causes; history without a snapshot makes one re-read what was already read — both are needed.
+The session tag is the first eight characters of the session id without its prefix, so that a line can be traced through `session_search`:
 
-## What holds each rule
+```sh
+printenv HERMES_SESSION_ID | sed 's/^[^-]*-//' | cut -c1-8
+```
 
-| Rule | Where from | What holds it | Boundary |
-|---|---|---|---|
-| An own file per task | a shared file is overwritten by parallel sessions; Devin keeps a repository with a rejected stale record | the rule; one owner per file | does not protect from two sessions that took the task without a mark |
-| A snapshot with fixed fields | the OpenClaw checkpoint, the I-PASS mnemonic, the living document in SRE | the rule; completeness is checked by the assistant itself when closing the session | the effect in humans was measured for a set of measures, not for a single template |
-| Shared — append-only | parallel sessions overwrite shared files (last-write-wins) | the rule and the protection of the tools from overwriting someone else's edit | a simultaneous edit of one line is possible — a rare case |
-| Read-back by the receiver | "synthesis by receiver", read-back, three-way communication | the rule at the start of a session | proves attention, not the correctness of records |
-| One owner | one owner of a document (SRE), do not change everything at once (aviation) | the rule | a "live" owner is determined by the time in the snapshot |
-| A reset before a long turn and compaction | compaction is reversible while there are pointers (Manus, OpenClaw); a reset into memory before compaction (OpenClaw) | the rule and habit | the moment of compaction is felt approximately — rely on the length of the turn |
-| Start by checking | the basic test at the start of a session (Anthropic); the Progress Ledger (Magentic-One) | the rule; the "Check" field in the snapshot | checks the current state, not the truth of records about the past |
-| The state of a conveyor epic — on the board | the state in a database survives compaction and a restart; a file and the context do not (research on the task conveyor) | the built-in Hermes kanban; the conveyor plugin rejects delegation without a card (once it is enabled) | only for epics created on the board; tasks outside the conveyor are kept in a file as before |
+A snapshot without history does not show reasons. History without a snapshot makes the next session read everything again. Keep both.
 
-What remained a rule without a separate item: the important on top; short; the "if" field; decisions and assumptions — in the handoff and in a subagent's brief; do not hand over in the middle of a critical operation; a minimum of retelling links.
+## Why each rule exists, and where it ends
+
+| Rule | Reason | What it does not cover |
+|---|---|---|
+| One file per task | parallel sessions overwrite a shared file, the last write wins | two sessions that took the task without a mark |
+| Fixed fields in the snapshot | a gap is visible; structured handoffs in medicine and incident response work the same way | the truth of what is written in the fields |
+| Shared files are append-only | nobody's entry disappears | two edits of one line at the same moment |
+| Read-back by the receiver | a misunderstanding shows before work starts | it proves attention, not that the records are right |
+| One owner | two writers undo each other | "live" is judged by the time in the snapshot, so also look at modification times |
+| Save before a long move and before compaction | after compaction only pointers and files remain | the moment of compaction is a guess; go by the length of the turn |
+| Start with the check | the state may have changed since the note | it checks the present, not the notes about the past |
+
+Also: keep it short, put decisions and assumptions into a subagent's brief as well, do not hand over in the middle of a critical operation, and keep the chain of retelling short.
