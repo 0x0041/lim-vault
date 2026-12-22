@@ -1,17 +1,20 @@
 ---
 name: obsidian
-description: "Use when reading, searching, creating or editing Obsidian notes."
-version: 0.1.0
-author: lim-vault contributors
+description: Read, search, create, and edit notes in the Obsidian vault.
+version: 1.0.0
+author: Teknium (teknium1), Hermes Agent
 license: MIT
-platforms: [macos, linux, windows]
+platforms: [linux, macos, windows]
 metadata:
   hermes:
-    tags: [obsidian, notes, markdown, vault, wikilinks]
+    tags: [Obsidian, Notes, Markdown, Vault]
     related_skills: [personal-memory, research-report]
+    modified_by: lim-vault contributors
 ---
 
 # Obsidian vault
+
+> Modified edition of the `obsidian` skill shipped with Hermes Agent. Copyright (c) 2025 Nous Research, MIT License. The licence text and the list of changes are in `NOTICE.md` at the root of the `lim-vault` repository; keep that notice with copies of this file.
 
 Use this skill for filesystem-first Obsidian vault work: reading notes, listing notes, searching note files, creating notes, appending content, and adding wikilinks. Throughout this skill **the owner** is the person the assistant works for.
 
@@ -69,11 +72,15 @@ For an anchored append with `patch`, replace the anchor with the anchor plus the
 
 For a simple append with no stable context, `terminal` is acceptable if it is the clearest safe option.
 
+**A log that a plugin writes is not yours to append.** If the `lim-journal` plugin is on, the section `## Turn log` of `journal/<date>.md` gets an entry after every turn, and the plugin holds `<date>.md.lock` while writing. Read the end of the file first: your reply lands there by itself, and a manual entry duplicates it and can race the lock. Edit by hand only what the plugin does not write: the day summary, the tasks with their `**Result:**` lines, the open items, a correction.
+
+Stamp entries with the time from `date`, not with the start of the session. A long session can cross midnight, and then the entry belongs in today's file. Correct a wrong stamp with a visible mark (new time and session tag) instead of rewriting it silently, so that other sessions see the change.
+
 ## Targeted edits
 
 Use `patch` for focused note changes when the current content gives you stable context. Prefer this over shell text rewriting.
 
-When `patch` answers `Could not find a match` for text you know is in the note, do not retry variations of the anchor — a large note heavy with multibyte text (a day diary or the vault README past ~100 KB, especially in a non-Latin script) makes the matcher unreliable. First confirm the text really is there (`grep -c`; set `LC_ALL=en_US.UTF-8`, and avoid `grep -o` with counted wildcards like `.\{60\}…` — on multibyte text it silently prints nothing while the plain phrase matches). Then write the edit as a small Python script that holds each anchor as a constant, prints how many times every anchor matched, refuses to write unless each is exactly 1, and applies only with an explicit `--apply` flag; run it through `scripts/run_utf8.py` from the `research-report` skill so non-ASCII literals cannot trip the encoding check. Keep the script in the scratch dir — it is a tool of the moment, not a vault artifact.
+When `patch` answers `Could not find a match` for text you know is in the note, do not retry variations of the anchor — a large note heavy with multibyte text (a day diary or the vault README past ~100 KB, especially in a non-Latin script) makes the matcher unreliable. First confirm the text really is there (`grep -c`; set `LC_ALL=en_US.UTF-8`, and avoid `grep -o` with counted wildcards like `.\{60\}…` — on multibyte text it silently prints nothing while the plain phrase matches). Then write the edit as a small Python script that holds each anchor as a constant, prints how many times every anchor matched, refuses to write unless each is exactly 1, and applies only with an explicit `--apply` flag; run it through `scripts/run_utf8.py` of the `research-report` skill (repository `lim-skills`) so non-ASCII literals cannot trip the encoding check. Keep the script in the scratch dir — it is a tool of the moment, not a vault artifact.
 
 Re-read the note in full before a rolling rewrite: another session may have edited it since your last read, and a stale mental copy is the usual reason a hand-typed anchor misses.
 
@@ -81,7 +88,7 @@ Re-read the note in full before a rolling rewrite: another session may have edit
 
 Obsidian links notes with `[[Note Name]]` syntax. When creating notes, use these to link related content.
 
-Before delivering a report or after editing links, run the link check `python3 ~/.hermes/skills/research/research-report/scripts/linkcheck.py <vault workspace root> <report folder>`: broken wikilinks and names with mixed alphabets must both be 0.
+Before delivering a report or after editing links, run `scripts/linkcheck.py <vault workspace root> <report folder>` of the `research-report` skill, if it is installed: broken wikilinks and names with mixed alphabets must both be 0.
 
 ## Names with non-ASCII letters
 

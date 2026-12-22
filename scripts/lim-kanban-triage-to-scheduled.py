@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Move the parked backlog from ``triage`` to ``scheduled``: "parked until the owner lifts the hold".
 
-On the board this script was written for, a card in ``triage`` could not be
-moved by a plain command, so every card is recreated: ``create --initial-status
+For a board that refuses to move a card out of ``triage`` with a plain
+command: every card is recreated: ``create --initial-status
 blocked``, then ``schedule`` -- the status ``scheduled`` without a deadline, which
 the dispatcher does not take (un-park: ``hermes kanban promote <id>``) -- and the
 old card is archived. Title, body and priority are kept; in the bodies the old
