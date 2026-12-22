@@ -1,7 +1,7 @@
 ---
 tags: [task]
 date: YYYY-MM-DD
-status: in progress | waiting for the user | parked | done
+status: in progress | waiting for the owner | parked | done
 card: <kanban card id, only when a card was opened on the board>
 ---
 

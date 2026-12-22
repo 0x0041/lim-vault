@@ -69,4 +69,4 @@ From "works without a single question" to "requires decisions". One table per st
 | 1. <Name> | <n> |
 | **Total** | <n> |
 
-From the owner personally, only what he must do himself (enter a password, press a button, hand over a file) — one line per stage.
+From the owner, only what they must do personally (enter a password, press a button, hand over a file) — one line per stage.
